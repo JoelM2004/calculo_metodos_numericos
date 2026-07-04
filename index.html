@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>UNPA UACO 2026 – Métodos Numéricos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.2/math.min.js"></script>
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+  <script>
+  MathJax = {
+    tex: {
+  inlineMath: [['$', '$'], ['\\(', '\\)']],
+  displayMath: [['$$', '$$'], ['\\[', '\\]']]
+},
+    options: {
+      skipHtmlTags: ['script','noscript','style','textarea']
+    },
+    startup: {
+      ready() {
+        MathJax.startup.defaultReady();
+        MathJax.startup.promise.then(() => {
+          // Renderizar solo el panel activo al inicio
+          const active = document.querySelector('.panel.active');
+          if (active) MathJax.typesetPromise([active]);
+        });
+      }
+    }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════ NAVBAR ══ -->
+<nav class="navbar" id="navbar">
+  <div class="nav-brand">
+    <span class="brand-tag">UNPA UACO 2026</span>
+    <span class="brand-name">Ignacio Joel Mercado</span>
+  </div>
+  <button class="hamburger" id="hamburger" aria-label="Menú">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="nav-menu" id="navMenu">
+
+    <div class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="wind/index.html">
+            Wind Predictor
+        </a>
+    </div>
+    <!-- UNIDAD II -->
+    <div class="nav-item dropdown">
+      <button class="nav-link dropdown-toggle">Unidad II — No Lineales ▾</button>
+      <div class="dropdown-menu">
+        <span class="dropdown-group-label">Métodos Cerrados</span>
+        <a class="dropdown-item" data-section="biseccion">Bisección</a>
+        <a class="dropdown-item" data-section="regulaFalsi">Regula Falsi</a>
+        <span class="dropdown-group-label">Métodos Abiertos</span>
+        <a class="dropdown-item" data-section="secante">Secante</a>
+        <a class="dropdown-item" data-section="newton">Newton-Raphson</a>
+        <a class="dropdown-item" data-section="puntoFijo">Punto Fijo</a>
+        <a class="dropdown-item" data-section="newtonMod">Newton Modificado</a>
+      </div>
+    </div>
+
+    <!-- UNIDAD III -->
+    <div class="nav-item dropdown">
+      <button class="nav-link dropdown-toggle">Unidad III — Sist. Lineales ▾</button>
+      <div class="dropdown-menu">
+        <span class="dropdown-group-label">Directos</span>
+        <a class="dropdown-item" data-section="gaussiana">Eliminación Gaussiana</a>
+        <a class="dropdown-item" data-section="lu">Factorización LU</a>
+        <span class="dropdown-group-label">Iterativos</span>
+        <a class="dropdown-item" data-section="jacobi">Jacobi</a>
+        <a class="dropdown-item" data-section="gaussSeidel">Gauss-Seidel</a>
+        <a class="dropdown-item" data-section="sor">SOR</a>
+      </div>
+    </div>
+
+    <!-- UNIDAD V -->
+    <div class="nav-item dropdown">
+      <button class="nav-link dropdown-toggle">Unidad V — Interpolación ▾</button>
+      <div class="dropdown-menu">
+        <a class="dropdown-item" data-section="lagrange">Lagrange</a>
+        <a class="dropdown-item" data-section="newtonInterp">Newton (Dif. Divididas)</a>
+        <a class="dropdown-item" data-section="interpPolinomica">Interpolación Polinómica</a>
+        <a class="dropdown-item" data-section="cuadMin">Cuadrados Mínimos</a>
+      </div>
+    </div>
+
+    <!-- UNIDAD VI -->
+    <div class="nav-item dropdown">
+      <button class="nav-link dropdown-toggle">Unidad VI — Dif./Int. ▾</button>
+      <div class="dropdown-menu">
+        <span class="dropdown-group-label">Diferenciación</span>
+        <a class="dropdown-item" data-section="diff3">3 Puntos</a>
+        <a class="dropdown-item" data-section="diff5">5 Puntos</a>
+        <span class="dropdown-group-label">Integración</span>
+        <a class="dropdown-item" data-section="trapecioSimple">Trapecio Simple</a>
+        <a class="dropdown-item" data-section="trapecio">Trapecio Compuesto</a>
+        <!-- <a class="dropdown-item" data-section="newtonCotes">Newton-Côtes</a> -->
+        <a class="dropdown-item" data-section="simpson13">Simpson 1/3 Simple</a>
+        <a class="dropdown-item" data-section="simpson38">Simpson 3/8 Simple</a>
+        <a class="dropdown-item" data-section="simpson">Simpson 1/3 Compuesta</a>
+        <a class="dropdown-item" data-section="boole">Regla de Boole</a>
+        <a class="dropdown-item" data-section="gauss">Cuadratura Gaussiana</a>
+      </div>
+    </div>
+
+    <!-- UNIDAD VII -->
+    <div class="nav-item dropdown">
+      <button class="nav-link dropdown-toggle">Unidad VII — EDO ▾</button>
+      <div class="dropdown-menu">
+        <a class="dropdown-item" data-section="euler">Euler</a>
+        <a class="dropdown-item" data-section="eulerMejorado">Euler Mejorado</a>
+        <a class="dropdown-item" data-section="rk4">Runge-Kutta 4</a>
+      </div>
+    </div>
+
+  </div>
+</nav>
+<!-- ════════════════════════════════════════════════════════ -->
+
+<main class="main-content">
+
+<!-- ─── HOME ─── -->
+<section id="home" class="panel active">
+  <div class="hero">
+    <div class="hero-grid-lines"></div>
+    <div class="hero-content">
+      <p class="hero-subtitle">Plataforma Educativa Interactiva</p>
+      <h1 class="hero-title">Métodos<br>Numéricos</h1>
+      <p class="hero-desc">Algoritmos, visualizaciones y teoría para un curso universitario completo. Seleccioná un método desde la barra de navegación para comenzar.</p>
+      <div class="hero-chips">
+        <span>Unidad II</span><span>Unidad III</span>
+        <span>Unidad V</span><span>Unidad VI</span><span>Unidad VII</span>
+      </div>
+    </div>
+    <div class="hero-deco">
+      <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50,200 Q100,50 200,200 T350,200" stroke="var(--accent)" stroke-width="2.5" fill="none" opacity="0.6"/>
+        <path d="M50,220 Q150,80 250,220 T390,200" stroke="var(--accent2)" stroke-width="1.5" fill="none" opacity="0.4" stroke-dasharray="6 4"/>
+        <circle cx="200" cy="200" r="80" stroke="var(--accent)" stroke-width="1" fill="none" opacity="0.15"/>
+        <circle cx="200" cy="200" r="130" stroke="var(--accent2)" stroke-width="0.5" fill="none" opacity="0.1"/>
+        <line x1="50" y1="200" x2="350" y2="200" stroke="var(--muted)" stroke-width="0.8" opacity="0.4"/>
+        <line x1="200" y1="50" x2="200" y2="350" stroke="var(--muted)" stroke-width="0.8" opacity="0.4"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ UNIDAD II ══════════════════ -->
+
+<!-- ─── BISECCIÓN ─── -->
+<section id="biseccion" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad II — Cerrado</span><h2>Bisección</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <h3>Marco Teórico</h3>
+      <p>El método de bisección es un algoritmo de búsqueda de raíces que aplica el <strong>Teorema del Valor Intermedio</strong>: si <em>f</em> es continua en [a,b] y f(a)·f(b) &lt; 0, existe al menos una raíz en ese intervalo. El método reduce iterativamente el intervalo a la mitad, eligiendo el subintervalo donde ocurre el cambio de signo.</p>
+      <div class="formula">\[ c = \frac{a + b}{2} \]</div>
+      <p><strong>Convergencia:</strong> El error máximo en la iteración n es |b−a| / 2ⁿ. Convergencia lineal (orden 1). Es un método <em>cerrado</em>: siempre converge si se cumplen las condiciones iniciales.</p>
+    </div>
+    <div class="inputs-grid">
+      <div class="input-group"><label>f(x)</label><input type="text" id="bis-fx" value="x^3 - x - 2"/></div>
+      <div class="input-group"><label>a</label><input type="number" id="bis-a" value="1"/></div>
+      <div class="input-group"><label>b</label><input type="number" id="bis-b" value="2"/></div>
+      <div class="input-group"><label>Tolerancia</label><input type="number" id="bis-tol" value="0.0001" step="any"/></div>
+      <div class="input-group"><label>Máx. Iteraciones</label><input type="number" id="bis-max" value="100"/></div>
+    </div>
+    <button class="btn-solve" onclick="solveBiseccion()">Resolver</button>
+    <div id="bis-error" class="error-msg"></div>
+    <div id="biseccion-plot" class="plot-area"></div>
+    <div id="biseccion-results" class="results-area"></div>
+  </div>
+</section>
+
+<!-- ─── REGULA FALSI ─── -->
+<section id="regulaFalsi" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad II — Cerrado</span><h2>Regula Falsi (Falsa Posición)</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <h3>Marco Teórico</h3>
+      <p>El método de Regula Falsi (o de la Falsa Posición) es similar a la bisección pero en lugar de tomar el punto medio del intervalo, toma la intersección de la <strong>recta secante</strong> que une (a, f(a)) y (b, f(b)) con el eje x. Esto generalmente produce convergencia más rápida que bisección.</p>
+      <div class="formula">\[ c = \frac{a \cdot f(b) - b \cdot f(a)}{f(b) - f(a)} \]</div>
+      <p><strong>Convergencia:</strong> Lineal, generalmente más rápida que bisección. Es un método <em>cerrado</em>: mantiene el cambio de signo en cada iteración, garantizando convergencia. Sin embargo, en ciertos casos puede estancarse (un extremo puede no moverse nunca).</p>
+    </div>
+    <div class="inputs-grid">
+      <div class="input-group"><label>f(x)</label><input type="text" id="rf-fx" value="x^3 - x - 2"/></div>
+      <div class="input-group"><label>a</label><input type="number" id="rf-a" value="1"/></div>
+      <div class="input-group"><label>b</label><input type="number" id="rf-b" value="2"/></div>
+      <div class="input-group"><label>Tolerancia</label><input type="number" id="rf-tol" value="0.0001" step="any"/></div>
+      <div class="input-group"><label>Máx. Iteraciones</label><input type="number" id="rf-max" value="100"/></div>
+    </div>
+    <button class="btn-solve" onclick="solveRegulaFalsi()">Resolver</button>
+    <div id="rf-error" class="error-msg"></div>
+    <div id="regulaFalsi-plot" class="plot-area"></div>
+    <div id="regulaFalsi-results" class="results-area"></div>
+  </div>
+</section>
+
+<!-- ─── SECANTE ─── -->
+<section id="secante" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad II — Abierto</span><h2>Método de la Secante</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <h3>Marco Teórico</h3>
+      <p>El método de la Secante es un método <em>abierto</em> que <strong>no requiere calcular la derivada analítica</strong>. Aproxima la derivada mediante un cociente de diferencias finitas usando dos puntos consecutivos. A diferencia de Regula Falsi, no garantiza mantener el cambio de signo.</p>
+      <div class="formula">\[ x_{n+1} = x_n - f(x_n) \cdot \frac{x_n - x_{n-1}}{f(x_n) - f(x_{n-1})} \]</div>
+      <p><strong>Convergencia:</strong> Superlineal, con orden ≈ 1.618 (razón áurea). Requiere dos aproximaciones iniciales y no garantiza convergencia global.</p>
+    </div>
+    <div class="inputs-grid">
+      <div class="input-group"><label>f(x)</label><input type="text" id="sec-fx" value="x^3 - x - 2"/></div>
+      <div class="input-group"><label>x₀</label><input type="number" id="sec-x0" value="1"/></div>
+      <div class="input-group"><label>x₁</label><input type="number" id="sec-x1" value="2"/></div>
+      <div class="input-group"><label>Tolerancia</label><input type="number" id="sec-tol" value="0.0001" step="any"/></div>
+      <div class="input-group"><label>Máx. Iteraciones</label><input type="number" id="sec-max" value="50"/></div>
+    </div>
+    <button class="btn-solve" onclick="solveSecante()">Resolver</button>
+    <div id="sec-error" class="error-msg"></div>
+    <div id="secante-plot" class="plot-area"></div>
+    <div id="secante-results" class="results-area"></div>
+  </div>
+</section>
+
+<!-- ─── NEWTON-RAPHSON ─── -->
+<section id="newton" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad II — Abierto</span><h2>Newton-Raphson</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <h3>Marco Teórico</h3>
+      <p>Método <em>abierto</em> que construye iterativamente la <strong>recta tangente</strong> a la curva f(x) en el punto actual y toma su intersección con el eje x como siguiente aproximación.</p>
+      <div class="formula">\[ x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)} \]</div>
+      <p><strong>Convergencia:</strong> Cuadrática (orden 2) cerca de la raíz simple. La derivada se calcula automáticamente con diferencias finitas centradas.</p>
+    </div>
+    <div class="inputs-grid">
+      <div class="input-group"><label>f(x)</label><input type="text" id="nr-fx" value="x^3 - x - 2"/></div>
+      <div class="input-group"><label>x₀</label><input type="number" id="nr-x0" value="1.5"/></div>
+      <div class="input-group"><label>Tolerancia</label><input type="number" id="nr-tol" value="0.00001" step="any"/></div>
+      <div class="input-group"><label>Máx. Iteraciones</label><input type="number" id="nr-max" value="50"/></div>
+    </div>
+    <button class="btn-solve" onclick="solveNewton()">Resolver</button>
+    <div id="nr-error" class="error-msg"></div>
+    <div id="newton-plot" class="plot-area"></div>
+    <div id="newton-results" class="results-area"></div>
+  </div>
+</section>
+
+<!-- ─── PUNTO FIJO ─── -->
+<section id="puntoFijo" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad II — Abierto</span><h2>Iteración de Punto Fijo</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <h3>Marco Teórico</h3>
+      <p>Se reescribe f(x) = 0 como <strong>x = g(x)</strong>. A partir de x₀, se itera xₙ₊₁ = g(xₙ). Si |g'(x)| &lt; 1 en un entorno de la raíz, la iteración converge al <em>punto fijo</em> de g. Es un método abierto.</p>
+      <div class="formula">\[ x_{n+1} = g(x_n) \]</div>
+      <p><strong>Teorema de Banach:</strong> Si g es una contracción en [a,b] (|g'(x)| ≤ k &lt; 1), existe un único punto fijo y la iteración converge linealmente.</p>
+    </div>
+    <div class="inputs-grid">
+      <div class="input-group"><label>g(x)</label><input type="text" id="pf-gx" value="(x + 2)^(1/3)"/></div>
+      <div class="input-group"><label>x₀</label><input type="number" id="pf-x0" value="1.5"/></div>
+      <div class="input-group"><label>Tolerancia</label><input type="number" id="pf-tol" value="0.0001" step="any"/></div>
+      <div class="input-group"><label>Máx. Iteraciones</label><input type="number" id="pf-max" value="100"/></div>
+    </div>
+    <button class="btn-solve" onclick="solvePuntoFijo()">Resolver</button>
+    <div id="pf-error" class="error-msg"></div>
+    <div id="puntoFijo-plot" class="plot-area"></div>
+    <div id="puntoFijo-results" class="results-area"></div>
+  </div>
+</section>
+
+<!-- ─── NEWTON MODIFICADO ─── -->
+<section id="newtonMod" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad II — Abierto</span><h2>Newton Modificado (Raíces Múltiples)</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <p>
+      Este método modifica Newton-Raphson usando primera y segunda derivada
+      para mejorar la convergencia en raíces múltiples sin conocer la multiplicidad.
+      </p>
+
+      <div class="formula">\[ x_{n+1} = x_n - \frac{f(x_n) \cdot f'(x_n)}{\left[f'(x_n)\right]^2 - f(x_n) \cdot f''(x_n)} \]</div>
+    </div>
+    <div class="inputs-grid">
+      <div class="input-group"><label>f(x)</label><input type="text" id="nm-fx" value="(x-1)^3"/></div>
+      <div class="input-group"><label>x₀</label><input type="number" id="nm-x0" value="2"/></div>
+      <div class="input-group"><label>Tolerancia</label><input type="number" id="nm-tol" value="0.00001" step="any"/></div>
+      <div class="input-group"><label>Máx. Iteraciones</label><input type="number" id="nm-max" value="50"/></div>
+    </div>
+    <button class="btn-solve" onclick="solveNewtonMod()">Resolver</button>
+    <div id="nm-error" class="error-msg"></div>
+    <div id="newtonMod-plot" class="plot-area"></div>
+    <div id="newtonMod-results" class="results-area"></div>
+  </div>
+</section>
+
+<!-- ══════════════════ UNIDAD III ══════════════════ -->
+
+<!-- ─── GAUSSIANA ─── -->
+<section id="gaussiana" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad III — Directo</span><h2>Eliminación Gaussiana (con pivoteo parcial)</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <h3>Marco Teórico</h3>
+      <p>La Eliminación Gaussiana transforma el sistema Ax=b en un sistema triangular superior mediante <strong>operaciones elementales de fila</strong>. El <em>pivoteo parcial</em> selecciona el elemento de mayor valor absoluto en la columna como pivote, mejorando la estabilidad numérica.</p>
+      <p>Complejidad: O(n³/3). La solución se obtiene por <strong>sustitución regresiva</strong>.</p>
+    </div>
+    <div class="matrix-input-area">
+      <div class="input-group"><label>Tamaño del sistema (n)</label><input type="number" id="gauss-n" value="3" min="2" max="8" onchange="buildMatrixInput('gauss')"/></div>
+      <button class="btn-secondary" onclick="buildMatrixInput('gauss')">Generar Matriz</button>
+      <div id="gauss-matrix"></div>
+    </div>
+    <button class="btn-solve" onclick="solveGaussiana()">Resolver</button>
+    <div id="gauss-error" class="error-msg"></div>
+    <div id="gaussiana-results" class="results-area"></div>
+  </div>
+</section>
+
+<!-- ─── LU ─── -->
+<section id="lu" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad III — Directo</span><h2>Factorización LU</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <h3>Marco Teórico</h3>
+      <p>La factorización LU descompone A = L·U donde <strong>L</strong> es triangular inferior (con 1s en la diagonal) y <strong>U</strong> es triangular superior. Ventaja clave: resolver múltiples sistemas con la misma A solo requiere sustituciones (O(n²) por sistema).</p>
+      <p>Se resuelve Ly=b (sustitución directa) y luego Ux=y (sustitución regresiva).</p>
+    </div>
+    <div class="matrix-input-area">
+      <div class="input-group"><label>Tamaño del sistema (n)</label><input type="number" id="lu-n" value="3" min="2" max="8" onchange="buildMatrixInput('lu')"/></div>
+      <button class="btn-secondary" onclick="buildMatrixInput('lu')">Generar Matriz</button>
+      <div id="lu-matrix"></div>
+    </div>
+    <button class="btn-solve" onclick="solveLU()">Resolver</button>
+    <div id="lu-error" class="error-msg"></div>
+    <div id="lu-results" class="results-area"></div>
+  </div>
+</section>
+
+<!-- ─── JACOBI ─── -->
+<section id="jacobi" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad III — Iterativo</span><h2>Método de Jacobi</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <h3>Marco Teórico</h3>
+      <p>Jacobi actualiza <strong>simultáneamente</strong> todos los componentes usando únicamente los valores del paso anterior. Descompone A = D + L + U:</p>
+      <div class="formula">\[ \mathbf{x}^{(k+1)} = D^{-1}\bigl(b - (L+U)\,\mathbf{x}^{(k)}\bigr) \]</div>
+      <p><strong>Convergencia:</strong> Garantizada si A es estrictamente diagonal dominante (|a_ii| &gt; Σ_{j≠i} |a_ij|).</p>
+    </div>
+    <div class="matrix-input-area">
+      <div class="input-group"><label>Tamaño del sistema (n)</label><input type="number" id="jac-n" value="3" min="2" max="6" onchange="buildMatrixInput('jac')"/></div>
+      <button class="btn-secondary" onclick="buildMatrixInput('jac')">Generar Matriz</button>
+      <div id="jac-matrix"></div>
+      <div class="inputs-grid" style="margin-top:1rem">
+        <div class="input-group"><label>Tolerancia</label><input type="number" id="jac-tol" value="0.0001" step="any"/></div>
+        <div class="input-group"><label>Máx. Iteraciones</label><input type="number" id="jac-max" value="100"/></div>
+      </div>
+    </div>
+    <button class="btn-solve" onclick="solveJacobi()">Resolver</button>
+    <div id="jac-error" class="error-msg"></div>
+    <div id="jacobi-results" class="results-area"></div>
+  </div>
+</section>
+
+<!-- ─── GAUSS-SEIDEL ─── -->
+<section id="gaussSeidel" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad III — Iterativo</span><h2>Gauss-Seidel</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <h3>Marco Teórico</h3>
+      <p>A diferencia de Jacobi, Gauss-Seidel actualiza cada componente <strong>inmediatamente</strong> usando los valores más recientes. Generalmente converge más rápido que Jacobi bajo las mismas condiciones.</p>
+      <div class="formula">\[ x_i^{(k+1)} = \frac{1}{a_{ii}}\left(b_i - \sum_{j &lt; i} a_{ij}x_j^{(k+1)} - \sum_{j &gt; i} a_{ij}x_j^{(k)}\right) \]</div>
+    </div>
+    <div class="matrix-input-area">
+      <div class="input-group"><label>Tamaño del sistema (n)</label><input type="number" id="gs-n" value="3" min="2" max="6" onchange="buildMatrixInput('gs')"/></div>
+      <button class="btn-secondary" onclick="buildMatrixInput('gs')">Generar Matriz</button>
+      <div id="gs-matrix"></div>
+      <div class="inputs-grid" style="margin-top:1rem">
+        <div class="input-group"><label>Tolerancia</label><input type="number" id="gs-tol" value="0.0001" step="any"/></div>
+        <div class="input-group"><label>Máx. Iteraciones</label><input type="number" id="gs-max" value="100"/></div>
+      </div>
+    </div>
+    <button class="btn-solve" onclick="solveGaussSeidel()">Resolver</button>
+    <div id="gs-error" class="error-msg"></div>
+    <div id="gaussSeidel-results" class="results-area"></div>
+  </div>
+</section>
+
+<!-- ─── SOR ─── -->
+<section id="sor" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad III — Iterativo</span><h2>Método SOR (Sobre-relajación)</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <h3>Marco Teórico</h3>
+      <p>SOR (Successive Over-Relaxation) generaliza Gauss-Seidel con un <strong>parámetro ω</strong>:</p>
+      <div class="formula">\[ x_i^{(k+1)} = (1-\omega)\,x_i^{(k)} + \omega\,x_i^{\text{GS}} \]</div>
+      <p>ω=1 → Gauss-Seidel. 1 &lt; ω &lt; 2 → sobre-relajación (acelera convergencia). 0 &lt; ω &lt; 1 → sub-relajación. El ω óptimo depende del radio espectral de la matriz de iteración.</p>
+    </div>
+    <div class="matrix-input-area">
+      <div class="input-group"><label>Tamaño del sistema (n)</label><input type="number" id="sor-n" value="3" min="2" max="6" onchange="buildMatrixInput('sor')"/></div>
+      <button class="btn-secondary" onclick="buildMatrixInput('sor')">Generar Matriz</button>
+      <div id="sor-matrix"></div>
+      <div class="inputs-grid" style="margin-top:1rem">
+        <div class="input-group"><label>ω (0.1 a 1.99)</label><input type="number" id="sor-omega" value="1.25" step="0.05" min="0.1" max="1.99"/></div>
+        <div class="input-group"><label>Tolerancia</label><input type="number" id="sor-tol" value="0.0001" step="any"/></div>
+        <div class="input-group"><label>Máx. Iteraciones</label><input type="number" id="sor-max" value="100"/></div>
+      </div>
+    </div>
+    <button class="btn-solve" onclick="solveSOR()">Resolver</button>
+    <div id="sor-error" class="error-msg"></div>
+    <div id="sor-results" class="results-area"></div>
+  </div>
+</section>
+
+<!-- ══════════════════ UNIDAD V ══════════════════ -->
+
+<!-- ─── LAGRANGE ─── -->
+<section id="lagrange" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad V</span><h2>Interpolación de Lagrange</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <h3>Marco Teórico</h3>
+      <p>El polinomio interpolante de Lagrange pasa exactamente por n+1 puntos (xᵢ, yᵢ). Se construye como combinación lineal de los <strong>polinomios base de Lagrange</strong>:</p>
+      <div class="formula">\[ P(x) = \sum_{i=0}^{n} y_i \, L_i(x), \qquad L_i(x) = \prod_{j \neq i} \frac{x - x_j}{x_i - x_j} \]</div>
+      <p>Cada Lᵢ(x) vale 1 en xᵢ y 0 en los demás nodos. El polinomio es único y de grado ≤ n.</p>
+    </div>
+    <div class="inputs-grid">
+      <div class="input-group" style="grid-column:1/-1"><label>Puntos (x,y) — formato: x0,y0; x1,y1; ...</label><input type="text" id="lag-pts" value="0,1; 1,0; 2,1; 3,0; 4,1"/></div>
+      <div class="input-group"><label>Evaluar en x =</label><input type="number" id="lag-xeval" value="1.5" step="any"/></div>
+    </div>
+    <button class="btn-solve" onclick="solveLagrange()">Resolver</button>
+    <div id="lag-error" class="error-msg"></div>
+    <div id="lagrange-plot" class="plot-area"></div>
+    <div id="lagrange-results" class="results-area"></div>
+  </div>
+</section>
+
+<!-- ─── NEWTON INTERP ─── -->
+<section id="newtonInterp" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad V</span><h2>Interpolación de Newton (Diferencias Divididas)</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <h3>Marco Teórico</h3>
+      <p>La forma de Newton usa <strong>diferencias divididas</strong> [x₀,...,xₖ]. Ventaja sobre Lagrange: agregar un nuevo punto solo requiere calcular un nuevo término sin rehacer todo.</p>
+      <div class="formula">\[ P(x) = [x_0] + [x_0,x_1](x-x_0) + [x_0,x_1,x_2](x-x_0)(x-x_1) + \cdots \]</div>
+    </div>
+    <div class="inputs-grid">
+      <div class="input-group" style="grid-column:1/-1"><label>Puntos (x,y)</label><input type="text" id="ni-pts" value="0,1; 1,0; 2,1; 3,0; 4,1"/></div>
+      <div class="input-group"><label>Evaluar en x =</label><input type="number" id="ni-xeval" value="1.5" step="any"/></div>
+    </div>
+    <button class="btn-solve" onclick="solveNewtonInterp()">Resolver</button>
+    <div id="ni-error" class="error-msg"></div>
+    <div id="newtonInterp-plot" class="plot-area"></div>
+    <div id="newtonInterp-results" class="results-area"></div>
+  </div>
+</section>
+
+<!-- ─── INTERPOLACIÓN POLINÓMICA ─── -->
+<section id="interpPolinomica" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad V</span><h2>Interpolación Polinómica (Vandermonde)</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <h3>Marco Teórico</h3>
+      <p>Dado un conjunto de n+1 puntos (xᵢ, yᵢ) con xᵢ distintos, existe un único polinomio de grado ≤ n que pasa por todos ellos. Se construye resolviendo el sistema de <strong>Vandermonde</strong>:</p>
+      <div class="formula">\[ \begin{pmatrix} 1 & x_0 & x_0^2 & \cdots & x_0^n \\ \vdots & \vdots & \vdots & & \vdots \\ 1 & x_n & x_n^2 & \cdots & x_n^n \end{pmatrix} \begin{pmatrix} c_0 \\ \vdots \\ c_n \end{pmatrix} = \begin{pmatrix} y_0 \\ \vdots \\ y_n \end{pmatrix} \]</div>
+      <p>El sistema se resuelve por eliminación gaussiana. El resultado es el mismo polinomio que Newton o Lagrange, expresado en base monomial: P(x) = c₀ + c₁x + c₂x² + ... + cₙxⁿ.</p>
+    </div>
+    <div class="inputs-grid">
+      <div class="input-group" style="grid-column:1/-1"><label>Puntos (x,y) — formato: x0,y0; x1,y1; ...</label><input type="text" id="ip-pts" value="0,1; 1,0; 2,1; 3,0; 4,1"/></div>
+      <div class="input-group"><label>Evaluar en x =</label><input type="number" id="ip-xeval" value="1.5" step="any"/></div>
+    </div>
+    <button class="btn-solve" onclick="solveInterpPolinomica()">Resolver</button>
+    <div id="ip-error" class="error-msg"></div>
+    <div id="interpPolinomica-plot" class="plot-area"></div>
+    <div id="interpPolinomica-results" class="results-area"></div>
+  </div>
+</section>
+
+<!-- ─── CUADRADOS MÍNIMOS ─── -->
+<section id="cuadMin" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad V</span><h2>Cuadrados Mínimos</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <h3>Marco Teórico</h3>
+      <p>Dado un conjunto de datos (xᵢ, yᵢ), el ajuste por cuadrados mínimos busca los coeficientes del modelo que <strong>minimizan la suma de cuadrados de los residuos</strong> Σ(yᵢ − p(xᵢ))². Soporta cuatro tipos de ajuste:</p>
+      <div class="formula">\[ \text{Lineal:} \quad y = c_0 + c_1 x \]</div>
+<div class="formula">\[ \text{Polinómico:} \quad y = c_0 + c_1 x + c_2 x^2 + \cdots + c_m x^m \]</div>
+<div class="formula">\[ \text{Exponencial:} \quad y = a\,e^{bx} \]</div>
+<div class="formula">\[ \text{Potencial:} \quad y = a\,x^b \]</div>
+    </div>
+    <div class="inputs-grid">
+      <div class="input-group" style="grid-column:1/-1"><label>Puntos (x,y)</label><input type="text" id="cm-pts" value="0,2.1; 1,2.9; 2,4.1; 3,4.8; 4,6.0; 5,7.1"/></div>
+      <div class="input-group">
+        <label>Tipo de ajuste</label>
+        <select id="cm-tipo" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:var(--font-mono);font-size:0.84rem;padding:0.5rem 0.75rem;outline:none;" onchange="document.getElementById('cm-deg-group').style.display=(this.value==='polinomica')?'flex':'none'">
+          <option value="lineal">Lineal</option>
+          <option value="polinomica">Polinómica</option>
+          <option value="exponencial">Exponencial</option>
+          <option value="potencial">Potencial</option>
+        </select>
+      </div>
+      <div class="input-group" id="cm-deg-group" style="display:none"><label>Grado del polinomio</label><input type="number" id="cm-deg" value="2" min="2" max="5"/></div>
+    </div>
+    <button class="btn-solve" onclick="solveCuadMin()">Resolver</button>
+    <div id="cm-error" class="error-msg"></div>
+    <div id="cuadMin-plot" class="plot-area"></div>
+    <div id="cuadMin-results" class="results-area"></div>
+  </div>
+</section>
+
+<!-- ══════════════════ UNIDAD VI — DIFERENCIACIÓN ══════════════════ -->
+
+<!-- ─── DIFF 3 ─── -->
+<section id="diff3" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad VI — Diferenciación</span><h2>Diferenciación Numérica — 3 Puntos</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <h3>Marco Teórico</h3>
+      <p>Las fórmulas de tres puntos aproximan la derivada primera con error O(h²). Distintas fórmulas según la posición relativa de los puntos:</p>
+      <div class="formula">\[ \text{Progresiva:} \quad f'(x_0) \approx \frac{-3f(x_0) + 4f(x_0+h) - f(x_0+2h)}{2h} \]</div>
+<div class="formula">\[ \text{Regresiva:} \quad f'(x_0) \approx \frac{f(x_0-2h) - 4f(x_0-h) + 3f(x_0)}{2h} \]</div>
+<div class="formula">\[ \text{Central:} \quad f'(x_0) \approx \frac{f(x_0+h) - f(x_0-h)}{2h} \]</div>
+<div class="formula">\[ \text{No central der.:} \quad f'(x_0) \approx \frac{-f(x_0) + f(x_0+2h)}{2h} \]</div>
+<div class="formula">\[ \text{No central izq.:} \quad f'(x_0) \approx \frac{-f(x_0-2h) + f(x_0)}{2h} \]</div>
+    </div>
+    <div class="inputs-grid">
+      <div class="input-group"><label>f(x)</label><input type="text" id="d3-fx" value="sin(x)"/></div>
+      <div class="input-group"><label>x₀</label><input type="number" id="d3-x0" value="1" step="any"/></div>
+      <div class="input-group"><label>h</label><input type="number" id="d3-h" value="0.1" step="any"/></div>
+      <div class="input-group">
+        <label>Tipo de fórmula</label>
+        <select id="d3-tipo" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:var(--font-mono);font-size:0.84rem;padding:0.5rem 0.75rem;outline:none;">
+          <option value="central">Central</option>
+          <option value="progresiva">Progresiva</option>
+          <option value="regresiva">Regresiva</option>
+          <option value="no_central_der">No central (desplazada derecha)</option>
+          <option value="no_central_izq">No central (desplazada izquierda)</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-solve" onclick="solveDiff3()">Calcular</button>
+    <div id="d3-error" class="error-msg"></div>
+    <div id="diff3-plot" class="plot-area"></div>
+    <div id="diff3-results" class="results-area"></div>
+  </div>
+</section>
+
+<!-- ─── DIFF 5 ─── -->
+<section id="diff5" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad VI — Diferenciación</span><h2>Diferenciación Numérica — 5 Puntos</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <h3>Marco Teórico</h3>
+      <p>Las fórmulas de cinco puntos alcanzan error O(h⁴). Son significativamente más precisas que las de 3 puntos:</p>
+      <div class="formula">\[ \text{Central:} \quad f'(x_0) \approx \frac{f(x_0-2h) - 8f(x_0-h) + 8f(x_0+h) - f(x_0+2h)}{12h} \]</div>
+<div class="formula">\[ \text{Progresiva:} \quad f'(x_0) \approx \frac{-25f(x_0) + 48f(x_0+h) - 36f(x_0+2h) + 16f(x_0+3h) - 3f(x_0+4h)}{12h} \]</div>
+<div class="formula">\[ \text{Regresiva:} \quad f'(x_0) \approx \frac{3f(x_0-4h) - 16f(x_0-3h) + 36f(x_0-2h) - 48f(x_0-h) + 25f(x_0)}{12h} \]</div>
+<div class="formula">\[ \text{No central der.:} \quad f'(x_0) \approx \frac{-3f(x_0) - 10f(x_0+h) + 18f(x_0+2h) - 6f(x_0+3h) + f(x_0+4h)}{12h} \]</div>
+<div class="formula">\[ \text{No central izq.:} \quad f'(x_0) \approx \frac{-f(x_0-4h) + 6f(x_0-3h) - 18f(x_0-2h) + 10f(x_0-h) + 3f(x_0)}{12h} \]</div>
+    </div>
+    <div class="inputs-grid">
+      <div class="input-group"><label>f(x)</label><input type="text" id="d5-fx" value="sin(x)"/></div>
+      <div class="input-group"><label>x₀</label><input type="number" id="d5-x0" value="1" step="any"/></div>
+      <div class="input-group"><label>h</label><input type="number" id="d5-h" value="0.1" step="any"/></div>
+      <div class="input-group">
+        <label>Tipo de fórmula</label>
+        <select id="d5-tipo" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:var(--font-mono);font-size:0.84rem;padding:0.5rem 0.75rem;outline:none;">
+          <option value="central">Central</option>
+          <option value="progresiva">Progresiva (extremo izquierdo)</option>
+          <option value="regresiva">Regresiva (extremo derecho)</option>
+          <option value="no_central_der">No central (desplazada derecha)</option>
+          <option value="no_central_izq">No central (desplazada izquierda)</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-solve" onclick="solveDiff5()">Calcular</button>
+    <div id="d5-error" class="error-msg"></div>
+    <div id="diff5-plot" class="plot-area"></div>
+    <div id="diff5-results" class="results-area"></div>
+  </div>
+</section>
+
+<!-- ══════════════════ UNIDAD VI — INTEGRACIÓN ══════════════════ -->
+
+<!-- ─── TRAPECIO SIMPLE ─── -->
+<section id="trapecioSimple" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad VI — Integración</span><h2>Regla del Trapecio Simple</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <h3>Marco Teórico</h3>
+      <p>La regla simple aproxima f(x) por una función lineal entre a y b, formando un trapecio:</p>
+      <div class="formula">\[ \int_a^b f(x)\,dx \approx \frac{b-a}{2}\bigl[f(a) + f(b)\bigr] \]</div>
+      <p><strong>Error:</strong> O(h³) donde h = b−a. Equivale a Newton-Côtes de orden 1 con un solo intervalo.</p>
+    </div>
+    <div class="inputs-grid">
+      <div class="input-group"><label>f(x)</label><input type="text" id="trs-fx" value="sin(x)"/></div>
+      <div class="input-group"><label>a</label><input type="number" id="trs-a" value="0" step="any"/></div>
+      <div class="input-group"><label>b</label><input type="number" id="trs-b" value="3.14159" step="any"/></div>
+    </div>
+    <button class="btn-solve" onclick="solveTrapecioSimple()">Calcular</button>
+    <div id="trs-error" class="error-msg"></div>
+    <div id="trapecioSimple-plot" class="plot-area"></div>
+    <div id="trapecioSimple-results" class="results-area"></div>
+  </div>
+</section>
+
+<!-- ─── TRAPECIO COMPUESTO ─── -->
+<section id="trapecio" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad VI — Integración</span><h2>Regla del Trapecio Compuesta</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <h3>Marco Teórico</h3>
+      <p>Divide [a,b] en n subintervalos iguales y aplica el trapecio simple en cada uno:</p>
+      <div class="formula">\[ \int_a^b f(x)\,dx \approx \frac{h}{2}\bigl[f(x_0) + 2f(x_1) + \cdots + 2f(x_{n-1}) + f(x_n)\bigr], \quad h = \frac{b-a}{n} \]</div>
+      <p><strong>Error:</strong> O(h²) global. Al duplicar n se divide el error por 4.</p>
+    </div>
+    <div class="inputs-grid">
+      <div class="input-group"><label>f(x)</label><input type="text" id="tr-fx" value="sin(x)"/></div>
+      <div class="input-group"><label>a</label><input type="number" id="tr-a" value="0" step="any"/></div>
+      <div class="input-group"><label>b</label><input type="number" id="tr-b" value="3.14159" step="any"/></div>
+      <div class="input-group"><label>n (subintervalos)</label><input type="number" id="tr-n" value="10" min="1"/></div>
+    </div>
+    <button class="btn-solve" onclick="solveTrapecio()">Calcular</button>
+    <div id="tr-error" class="error-msg"></div>
+    <div id="trapecio-plot" class="plot-area"></div>
+    <div id="trapecio-results" class="results-area"></div>
+  </div>
+</section>
+
+<!-- ─── NEWTON-CÔTES ─── -->
+<section id="newtonCotes" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad VI — Integración</span><h2>Newton-Côtes (Simple)</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <h3>Marco Teórico</h3>
+      <p>Las fórmulas de Newton-Côtes integran polinomios de Lagrange con nodos igualmente espaciados. Los cuatro órdenes clásicos son:</p>
+      <div class="formula">\[ \text{Orden 1 (Trapecio):} \quad \frac{h}{2}[f_0 + f_1] \]</div>
+<div class="formula">\[ \text{Orden 2 (Simpson } \tfrac{1}{3}\text{):} \quad \frac{h}{3}[f_0 + 4f_1 + f_2] \]</div>
+<div class="formula">\[ \text{Orden 3 (Simpson } \tfrac{3}{8}\text{):} \quad \frac{3h}{8}[f_0 + 3f_1 + 3f_2 + f_3] \]</div>
+<div class="formula">\[ \text{Orden 4 (Boole):} \quad \frac{2h}{45}[7f_0 + 32f_1 + 12f_2 + 32f_3 + 7f_4] \]</div>
+    </div>
+    <div class="inputs-grid">
+      <div class="input-group"><label>f(x)</label><input type="text" id="nc-fx" value="sin(x)"/></div>
+      <div class="input-group"><label>a</label><input type="number" id="nc-a" value="0" step="any"/></div>
+      <div class="input-group"><label>b</label><input type="number" id="nc-b" value="3.14159" step="any"/></div>
+      <div class="input-group">
+        <label>Orden (1=Trap, 2=Simp 1/3, 3=Simp 3/8, 4=Boole)</label>
+        <select id="nc-orden" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:var(--font-mono);font-size:0.84rem;padding:0.5rem 0.75rem;outline:none;">
+          <option value="1">Orden 1 — Trapecio</option>
+          <option value="2">Orden 2 — Simpson 1/3</option>
+          <option value="3" selected>Orden 3 — Simpson 3/8</option>
+          <option value="4">Orden 4 — Boole</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-solve" onclick="solveNewtonCotes()">Calcular</button>
+    <div id="nc-error" class="error-msg"></div>
+    <div id="newtonCotes-plot" class="plot-area"></div>
+    <div id="newtonCotes-results" class="results-area"></div>
+  </div>
+</section>
+
+<!-- ─── SIMPSON 1/3 SIMPLE ─── -->
+<section id="simpson13" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad VI — Integración</span><h2>Regla de Simpson 1/3 Simple</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <h3>Marco Teórico</h3>
+      <p>Aproxima f(x) mediante una parábola que pasa por los tres puntos a, (a+b)/2 y b:</p>
+      <div class="formula">\[ \int_a^b f(x)\,dx \approx \frac{h}{3}\bigl[f(a) + 4f(m) + f(b)\bigr], \quad h = \frac{b-a}{2},\quad m = \frac{a+b}{2} \]</div>
+      <p><strong>Error:</strong> O(h⁵) local, O(h⁴) global. Integra exactamente polinomios de grado ≤ 3.</p>
+    </div>
+    <div class="inputs-grid">
+      <div class="input-group"><label>f(x)</label><input type="text" id="s13-fx" value="sin(x)"/></div>
+      <div class="input-group"><label>a</label><input type="number" id="s13-a" value="0" step="any"/></div>
+      <div class="input-group"><label>b</label><input type="number" id="s13-b" value="3.14159" step="any"/></div>
+    </div>
+    <button class="btn-solve" onclick="solveSimpson13()">Calcular</button>
+    <div id="s13-error" class="error-msg"></div>
+    <div id="simpson13-plot" class="plot-area"></div>
+    <div id="simpson13-results" class="results-area"></div>
+  </div>
+</section>
+
+<!-- ─── SIMPSON 3/8 SIMPLE ─── -->
+<section id="simpson38" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad VI — Integración</span><h2>Regla de Simpson 3/8 Simple</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <h3>Marco Teórico</h3>
+      <p>Aproxima f(x) mediante un polinomio cúbico que pasa por cuatro puntos igualmente espaciados:</p>
+      <div class="formula">\[ \int_a^b f(x)\,dx \approx \frac{3h}{8}\bigl[f(x_0) + 3f(x_1) + 3f(x_2) + f(x_3)\bigr], \quad h = \frac{b-a}{3} \]</div>
+      <p><strong>Error:</strong> O(h⁵) local. Integra exactamente polinomios de grado ≤ 3. Útil cuando n es múltiplo de 3.</p>
+    </div>
+    <div class="inputs-grid">
+      <div class="input-group"><label>f(x)</label><input type="text" id="s38-fx" value="sin(x)"/></div>
+      <div class="input-group"><label>a</label><input type="number" id="s38-a" value="0" step="any"/></div>
+      <div class="input-group"><label>b</label><input type="number" id="s38-b" value="3.14159" step="any"/></div>
+    </div>
+    <button class="btn-solve" onclick="solveSimpson38()">Calcular</button>
+    <div id="s38-error" class="error-msg"></div>
+    <div id="simpson38-plot" class="plot-area"></div>
+    <div id="simpson38-results" class="results-area"></div>
+  </div>
+</section>
+
+<!-- ─── SIMPSON 1/3 COMPUESTA ─── -->
+<section id="simpson" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad VI — Integración</span><h2>Simpson 1/3 Compuesta</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <h3>Marco Teórico</h3>
+      <p>Aplica Simpson 1/3 en cada par de subintervalos consecutivos. Requiere n par:</p>
+      <div class="formula">\[ \int_a^b f(x)\,dx \approx \frac{h}{3}\bigl[f(x_0) + 4f(x_1) + 2f(x_2) + 4f(x_3) + \cdots + 4f(x_{n-1}) + f(x_n)\bigr] \]</div>
+      <p><strong>Error:</strong> O(h⁴). Dos órdenes mejor que el trapecio compuesto. Es uno de los integradores más usados en la práctica.</p>
+    </div>
+    <div class="inputs-grid">
+      <div class="input-group"><label>f(x)</label><input type="text" id="simp-fx" value="sin(x)"/></div>
+      <div class="input-group"><label>a</label><input type="number" id="simp-a" value="0" step="any"/></div>
+      <div class="input-group"><label>b</label><input type="number" id="simp-b" value="3.14159" step="any"/></div>
+      <div class="input-group"><label>n (par)</label><input type="number" id="simp-n" value="10" min="2" step="2"/></div>
+    </div>
+    <button class="btn-solve" onclick="solveSimpson()">Calcular</button>
+    <div id="simp-error" class="error-msg"></div>
+    <div id="simpson-plot" class="plot-area"></div>
+    <div id="simpson-results" class="results-area"></div>
+  </div>
+</section>
+
+<!-- ─── BOOLE ─── -->
+<section id="boole" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad VI — Integración</span><h2>Regla de Boole</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <h3>Marco Teórico</h3>
+      <p>La regla de Boole (Newton-Côtes de orden 4) usa cinco puntos igualmente espaciados y alcanza mayor precisión que Simpson:</p>
+      <div class="formula">\[ \int_a^b f(x)\,dx \approx \frac{2h}{45}\bigl[7f(x_0) + 32f(x_1) + 12f(x_2) + 32f(x_3) + 7f(x_4)\bigr], \quad h = \frac{b-a}{4} \]</div>
+      <p><strong>Error:</strong> O(h⁷) local. Integra exactamente polinomios de grado ≤ 5.</p>
+    </div>
+    <div class="inputs-grid">
+      <div class="input-group"><label>f(x)</label><input type="text" id="boo-fx" value="sin(x)"/></div>
+      <div class="input-group"><label>a</label><input type="number" id="boo-a" value="0" step="any"/></div>
+      <div class="input-group"><label>b</label><input type="number" id="boo-b" value="3.14159" step="any"/></div>
+    </div>
+    <button class="btn-solve" onclick="solveBoole()">Calcular</button>
+    <div id="boo-error" class="error-msg"></div>
+    <div id="boole-plot" class="plot-area"></div>
+    <div id="boole-results" class="results-area"></div>
+  </div>
+</section>
+
+<!-- ─── GAUSS CUADRATURA ─── -->
+<section id="gauss" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad VI — Integración</span><h2>Cuadratura Gaussiana (Gauss-Legendre)</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <h3>Marco Teórico</h3>
+      <p>La cuadratura de Gauss-Legendre elige <strong>óptimamente</strong> tanto los nodos xᵢ como los pesos wᵢ para integrar exactamente polinomios hasta grado 2n−1 usando solo n puntos:</p>
+      <div class="formula">\[ \int_a^b f(x)\,dx \approx \frac{b-a}{2}\sum_{i=1}^{n} w_i\, f\!\left(\frac{b+a}{2} + \frac{b-a}{2}\,t_i\right) \]</div>
+      <p>Para n=2: t = ±1/√3, w = 1. Para n=3: t = 0, ±√(3/5); w = 8/9, 5/9. Extremadamente eficiente para funciones suaves.</p>
+    </div>
+    <div class="inputs-grid">
+      <div class="input-group"><label>f(x)</label><input type="text" id="gq-fx" value="exp(-x^2)"/></div>
+      <div class="input-group"><label>a</label><input type="number" id="gq-a" value="0" step="any"/></div>
+      <div class="input-group"><label>b</label><input type="number" id="gq-b" value="1" step="any"/></div>
+      <div class="input-group"><label>Puntos (n=2..5)</label><input type="number" id="gq-n" value="3" min="2" max="5"/></div>
+    </div>
+    <button class="btn-solve" onclick="solveGauss()">Calcular</button>
+    <div id="gq-error" class="error-msg"></div>
+    <div id="gauss-results" class="results-area"></div>
+  </div>
+</section>
+
+<!-- ══════════════════ UNIDAD VII ══════════════════ -->
+
+<!-- ─── EULER ─── -->
+<section id="euler" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad VII</span><h2>Método de Euler</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <h3>Marco Teórico</h3>
+      <p>El método de Euler es el método numérico más simple para resolver EDOs y'=f(t,y), y(t₀)=y₀. Avanza en pasos usando la tangente en el punto actual:</p>
+      <div class="formula">\[ y_{n+1} = y_n + h\,f(t_n,\,y_n) \]</div>
+      <p><strong>Error local:</strong> O(h²). <strong>Error global:</strong> O(h). Para h pequeño es razonablemente preciso pero puede acumular grandes errores o volverse inestable.</p>
+    </div>
+    <div class="inputs-grid">
+      <div class="input-group"><label>f(t,y) = y'</label><input type="text" id="eu-ft" value="-y/(t + y^2)"/></div>
+      <div class="input-group"><label>t₀</label><input type="number" id="eu-t0" value="0" step="any"/></div>
+      <div class="input-group"><label>y₀</label><input type="number" id="eu-y0" value="1" step="any"/></div>
+      <div class="input-group"><label>t final</label><input type="number" id="eu-tf" value="1" step="any"/></div>
+      <div class="input-group"><label>h (paso)</label><input type="number" id="eu-h" value="0.2" step="any"/></div>
+    </div>
+    <button class="btn-solve" onclick="solveEuler()">Resolver</button>
+    <div id="eu-error" class="error-msg"></div>
+    <div id="euler-plot" class="plot-area"></div>
+    <div id="euler-results" class="results-area"></div>
+  </div>
+</section>
+
+<!-- ─── EULER MEJORADOOO ─── -->
+<section id="eulerMejorado" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad VII</span><h2>Método de Euler Mejorado (Heun)</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <h3>Marco Teórico</h3>
+      <p>El método de Euler Mejorado (o Heun) es un método de predictor-corrector (y un Runge-Kutta de 2do orden). Promedia la pendiente al inicio y al final del intervalo para mayor precisión:</p>
+      <div class="formula">\[ \tilde{y}_{n+1} = y_n + h\,f(t_n,\,y_n) \]</div>
+<div class="formula">\[ y_{n+1} = y_n + \frac{h}{2}\bigl[f(t_n,\,y_n) + f(t_{n+1},\,\tilde{y}_{n+1})\bigr] \]</div>
+      <p><strong>Error global:</strong> O(h²). Mejora significativamente al método de Euler básico sin requerir tantas evaluaciones como RK4.</p>
+    </div>
+    <div class="inputs-grid">
+      <div class="input-group"><label>f(t,y) = y'</label><input type="text" id="em-ft" value="-y/(t + y^2)"/></div>
+      <div class="input-group"><label>t₀</label><input type="number" id="em-t0" value="0" step="any"/></div>
+      <div class="input-group"><label>y₀</label><input type="number" id="em-y0" value="1" step="any"/></div>
+      <div class="input-group"><label>t final</label><input type="number" id="em-tf" value="1" step="any"/></div>
+      <div class="input-group"><label>h (paso)</label><input type="number" id="em-h" value="0.2" step="any"/></div>
+    </div>
+    <button class="btn-solve" onclick="solveEulerMejorado()">Resolver</button>
+    <div id="em-error" class="error-msg"></div>
+    <div id="eulerMejorado-plot" class="plot-area"></div>
+    <div id="eulerMejorado-results" class="results-area"></div>
+  </div>
+</section>
+
+
+<!-- ─── RUNGE-KUTTA 4 ─── -->
+<section id="rk4" class="panel hidden">
+  <div class="panel-header"><span class="unit-tag">Unidad VII</span><h2>Runge-Kutta 4to Orden (RK4)</h2></div>
+  <div class="panel-body">
+    <div class="theory-box">
+      <h3>Marco Teórico</h3>
+      <p>RK4 es el estándar de referencia para EDOs. Evalúa f(t,y) cuatro veces por paso con ponderación que cancela los términos de error hasta orden 4:</p>
+      <div class="formula">\[ k_1 = h\,f(t_n,\,y_n), \qquad k_2 = h\,f\!\left(t_n+\tfrac{h}{2},\,y_n+\tfrac{k_1}{2}\right) \]</div>
+<div class="formula">\[ k_3 = h\,f\!\left(t_n+\tfrac{h}{2},\,y_n+\tfrac{k_2}{2}\right), \qquad k_4 = h\,f(t_n+h,\,y_n+k_3) \]</div>
+<div class="formula">\[ y_{n+1} = y_n + \frac{k_1 + 2k_2 + 2k_3 + k_4}{6} \]</div>
+      <p><strong>Error global:</strong> O(h⁴). Para el mismo h, enormemente más preciso que Euler.</p>
+    </div>
+    <div class="inputs-grid">
+      <div class="input-group"><label>f(t,y) = y'</label><input type="text" id="rk-ft" value="-y/(t + y^2)"/></div>
+      <div class="input-group"><label>t₀</label><input type="number" id="rk-t0" value="0" step="any"/></div>
+      <div class="input-group"><label>y₀</label><input type="number" id="rk-y0" value="1" step="any"/></div>
+      <div class="input-group"><label>t final</label><input type="number" id="rk-tf" value="1" step="any"/></div>
+      <div class="input-group"><label>h (paso)</label><input type="number" id="rk-h" value="0.2" step="any"/></div>
+    </div>
+    <button class="btn-solve" onclick="solveRK4()">Resolver</button>
+    <div id="rk-error" class="error-msg"></div>
+    <div id="rk4-plot" class="plot-area"></div>
+    <div id="rk4-results" class="results-area"></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <p>UNPA UACO 2026 &mdash; Ignacio Joel Mercado &mdash; Métodos Numéricos Computacionales</p>
+</footer>
+
+<script src="math_functions.js"></script>
+<script src="plot_functions.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
